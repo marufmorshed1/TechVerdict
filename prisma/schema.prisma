@@ -1,0 +1,509 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum FindingType {
+  ADVANTAGE
+  DISADVANTAGE
+  OBSERVATION
+  RECOMMENDATION
+}
+
+enum FindingCategory {
+  PERFORMANCE
+  BUILD_QUALITY
+  BATTERY
+  DISPLAY
+  THERMALS
+  SOFTWARE
+  RELIABILITY
+  VALUE_CONNECTIVITY
+  AUDIO
+  CAMERA
+  OTHER
+}
+
+enum Severity {
+  CRITICAL
+  MAJOR
+  MODERATE
+  MINOR
+}
+
+enum SourceType {
+  YOUTUBE
+  ARTICLE
+  RSS
+  COMMUNITY
+  MANUAL
+}
+
+enum AnalysisStatus {
+  PENDING
+  PROCESSING
+  REVIEW_REQUIRED
+  PUBLISHED
+  FAILED
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+  REMOVED
+}
+
+enum IngestionStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id            String        @id @default(cuid())
+  name          String?
+  email         String?       @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  role          UserRole      @default(USER)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+  reviews       Review[]
+  ratings       Rating[]
+  helpfulVotes  HelpfulVote[]
+  bookmarks     Bookmark[]
+  comparisons   Comparison[]
+  reports       Report[]
+  auditEntries  AuditLog[]    @relation("AuditActor")
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([sessionToken])
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model Brand {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  slug      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Category {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  slug      String     @unique
+  parentId  String?
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children  Category[] @relation("CategoryTree")
+  products  Product[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([parentId])
+}
+
+model Product {
+  id              String              @id @default(cuid())
+  name            String
+  slug            String              @unique
+  modelNumber     String?
+  description     String?             @db.Text
+  releaseDate     DateTime?
+  status          ProductStatus       @default(DRAFT)
+  isDemonstration Boolean             @default(false)
+  brandId         String
+  categoryId      String
+  brand           Brand               @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  category        Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants        ProductVariant[]
+  images          ProductImage[]
+  specs           Specification[]
+  reviews         Review[]
+  ratings         Rating[]
+  sources         ReviewSource[]
+  findings        ExtractedFinding[]
+  issues          AggregatedIssue[]
+  bookmarks       Bookmark[]
+  comparisons     ComparisonProduct[]
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([categoryId, status])
+  @@index([brandId])
+  @@index([name])
+}
+
+model ProductVariant {
+  id            String             @id @default(cuid())
+  productId     String
+  name          String
+  sku           String?
+  region        String?
+  configuration Json?
+  product       Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  specs         Specification[]
+  reviews       Review[]
+  sources       ReviewSource[]
+  findings      ExtractedFinding[]
+  issues        AggregatedIssue[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@unique([productId, name])
+  @@index([sku])
+}
+
+model Specification {
+  id        String          @id @default(cuid())
+  productId String
+  variantId String?
+  key       String
+  value     String
+  unit      String?
+  sourceUrl String?
+  verified  Boolean         @default(false)
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, variantId, key])
+  @@index([key, value])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+  isPrimary Boolean @default(false)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+}
+
+model Reviewer {
+  id         String         @id @default(cuid())
+  name       String         @unique
+  slug       String         @unique
+  websiteUrl String?
+  sources    ReviewSource[]
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+}
+
+model ReviewSource {
+  id             String             @id @default(cuid())
+  productId      String
+  variantId      String?
+  reviewerId     String?
+  type           SourceType
+  title          String
+  url            String             @unique
+  publishedAt    DateTime?
+  thumbnailUrl   String?
+  externalId     String?
+  permissionNote String?
+  contentHash    String?
+  analysisStatus AnalysisStatus     @default(PENDING)
+  product        Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant        ProductVariant?    @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  reviewer       Reviewer?          @relation(fields: [reviewerId], references: [id], onDelete: SetNull)
+  findings       ExtractedFinding[]
+  analyses       ReviewAnalysis[]
+  evidence       FindingEvidence[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([productId, publishedAt])
+  @@index([analysisStatus])
+}
+
+model ExtractedFinding {
+  id            String                   @id @default(cuid())
+  productId     String
+  variantId     String?
+  sourceId      String
+  type          FindingType
+  category      FindingCategory          @default(OTHER)
+  title         String
+  summary       String                   @db.Text
+  severity      Severity?
+  confidence    Float
+  evidenceText  String?                  @db.Text
+  timestampSec  Int?
+  publishedAt   DateTime?
+  reviewerName  String?
+  sourceUrl     String
+  isAiGenerated Boolean                  @default(true)
+  isPublished   Boolean                  @default(false)
+  product       Product                  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant       ProductVariant?          @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  source        ReviewSource             @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  issueLinks    AggregatedIssueFinding[]
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+
+  @@index([productId, type, isPublished])
+  @@index([sourceId])
+}
+
+model FindingEvidence {
+  id           String          @id @default(cuid())
+  issueId      String
+  sourceId     String
+  quote        String?         @db.Text
+  timestampSec Int?
+  note         String?         @db.Text
+  issue        AggregatedIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  source       ReviewSource    @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  createdAt    DateTime        @default(now())
+
+  @@unique([issueId, sourceId, timestampSec])
+  @@index([sourceId])
+}
+
+model AggregatedIssue {
+  id             String                   @id @default(cuid())
+  productId      String
+  variantId      String?
+  category       FindingCategory
+  title          String
+  summary        String                   @db.Text
+  severity       Severity
+  confidence     Float
+  sourceCount    Int                      @default(0)
+  resolved       Boolean                  @default(false)
+  latestReportAt DateTime?
+  isPublished    Boolean                  @default(false)
+  product        Product                  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant        ProductVariant?          @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  evidence       FindingEvidence[]
+  findingLinks   AggregatedIssueFinding[]
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  @@index([productId, severity, isPublished])
+}
+
+model AggregatedIssueFinding {
+  issueId   String
+  findingId String
+  issue     AggregatedIssue  @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  finding   ExtractedFinding @relation(fields: [findingId], references: [id], onDelete: Cascade)
+
+  @@id([issueId, findingId])
+}
+
+model ReviewAnalysis {
+  id            String         @id @default(cuid())
+  sourceId      String
+  summary       String         @db.Text
+  model         String
+  promptVersion String
+  inputHash     String
+  usageTokens   Int?
+  estimatedCost Decimal?       @db.Decimal(12, 6)
+  status        AnalysisStatus @default(PENDING)
+  source        ReviewSource   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  createdAt     DateTime       @default(now())
+
+  @@unique([sourceId, inputHash, promptVersion])
+  @@index([status, createdAt])
+}
+
+model Review {
+  id              String          @id @default(cuid())
+  userId          String
+  productId       String
+  variantId       String?
+  title           String
+  body            String          @db.Text
+  ownershipMonths Int?
+  pros            String[]
+  cons            String[]
+  status          ReviewStatus    @default(PENDING)
+  isDemonstration Boolean         @default(false)
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product         Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant         ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  rating          Rating?
+  votes           HelpfulVote[]
+  reports         Report[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([productId, status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model Rating {
+  id             String   @id @default(cuid())
+  userId         String
+  productId      String
+  reviewId       String?  @unique
+  overall        Int
+  performance    Int?
+  buildQuality   Int?
+  batteryLife    Int?
+  displayQuality Int?
+  reliability    Int?
+  valueForMoney  Int?
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  review         Review?  @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([userId, productId])
+  @@index([productId, overall])
+}
+
+model HelpfulVote {
+  userId    String
+  reviewId  String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, reviewId])
+}
+
+model Bookmark {
+  userId    String
+  productId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, productId])
+}
+
+model Comparison {
+  id        String              @id @default(cuid())
+  userId    String
+  name      String?
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products  ComparisonProduct[]
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+model ComparisonProduct {
+  comparisonId String
+  productId    String
+  sortOrder    Int        @default(0)
+  comparison   Comparison @relation(fields: [comparisonId], references: [id], onDelete: Cascade)
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([comparisonId, productId])
+  @@index([productId])
+}
+
+model Report {
+  id        String       @id @default(cuid())
+  userId    String
+  reviewId  String
+  reason    String
+  details   String?      @db.Text
+  status    ReportStatus @default(OPEN)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review    Review       @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+
+  @@index([status, createdAt])
+}
+
+model IngestionJob {
+  id         String          @id @default(cuid())
+  sourceUrl  String
+  sourceType SourceType
+  status     IngestionStatus @default(QUEUED)
+  attempts   Int             @default(0)
+  error      String?         @db.Text
+  payload    Json?
+  startedAt  DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([status, createdAt])
+  @@index([sourceUrl])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+}
