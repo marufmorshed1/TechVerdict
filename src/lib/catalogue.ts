@@ -29,6 +29,7 @@ const demoProductDetail = {
   isLocalFallback: true,
   brand: demoProduct.brand,
   category: demoProduct.category,
+  images: [],
   specs: [],
   sources: [],
   findings: [],
@@ -92,6 +93,7 @@ export async function getProductDetail(slug: string) {
       select: {
       name: true, slug: true, modelNumber: true, description: true, isDemonstration: true,
       brand: { select: { name: true } }, category: { select: { name: true, slug: true } },
+      images: { where: { isPrimary: true }, select: { url: true, alt: true }, orderBy: { sortOrder: "asc" }, take: 1 },
       specs: { select: { key: true, value: true, unit: true, verified: true, sourceUrl: true }, orderBy: { key: "asc" } },
       sources: { where: { analysisStatus: "PUBLISHED" }, select: { id: true, title: true, url: true, type: true, publishedAt: true, reviewer: { select: { name: true } }, analyses: { where: { status: "PUBLISHED" }, select: { id: true, summary: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 1 } }, orderBy: { publishedAt: "desc" }, take: 20 },
       findings: { where: { isPublished: true, source: { analysisStatus: "PUBLISHED" } }, select: { id: true, type: true, category: true, title: true, summary: true, confidence: true, reviewerName: true, isAiGenerated: true, sourceUrl: true, source: { select: { title: true, type: true, url: true } } }, orderBy: [{ type: "asc" }, { confidence: "desc" }] },

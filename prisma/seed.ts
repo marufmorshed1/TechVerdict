@@ -144,6 +144,27 @@ async function main() {
   for (const laptop of recentLaptops) {
     await upsertCatalogueSeed({ ...laptop, categorySlug: "laptops", releaseDate: laptop.releaseDate }, category.id);
   }
+
+  const aspireProduct = await prisma.product.findUniqueOrThrow({
+    where: { slug: "aspire-14-ai-a14-52m-2025" },
+    select: { id: true },
+  });
+  const aspireImageUrl = "https://static-ecpa.acer.com/media/wysiwyg/aspire-14-AI-4_1.jpg";
+  const existingAspireImage = await prisma.productImage.findFirst({
+    where: { productId: aspireProduct.id, url: aspireImageUrl },
+    select: { id: true },
+  });
+  const aspireImageData = {
+    url: aspireImageUrl,
+    alt: "Acer Aspire 14 AI A14-52M laptops, one open and one closed, in a bright workspace.",
+    isPrimary: true,
+    sortOrder: 0,
+  };
+  if (existingAspireImage) {
+    await prisma.productImage.update({ where: { id: existingAspireImage.id }, data: aspireImageData });
+  } else {
+    await prisma.productImage.create({ data: { ...aspireImageData, productId: aspireProduct.id } });
+  }
 }
 
 main().finally(async () => {

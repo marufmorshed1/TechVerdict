@@ -7,7 +7,15 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   images: {
-    remotePatterns: [],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "static-ecpa.acer.com",
+        port: "",
+        pathname: "/media/wysiwyg/aspire-14-AI-4_1.jpg",
+        search: "",
+      },
+    ],
   },
 };
 
