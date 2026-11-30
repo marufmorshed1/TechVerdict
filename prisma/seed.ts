@@ -156,6 +156,7 @@ async function main() {
   });
   const aspireImageData = {
     url: aspireImageUrl,
+    sourceUrl: "https://store.acer.com/en-us/aspire-14-ai-laptop-a14-52m-51s1",
     alt: "Acer Aspire 14 AI A14-52M laptops, one open and one closed, in a bright workspace.",
     isPrimary: true,
     sortOrder: 0,
