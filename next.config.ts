@@ -8,13 +8,20 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     remotePatterns: [
-      {
+      ...[
+        "/media/wysiwyg/aspire-14-AI-4_1.jpg",
+        "/media/wysiwyg/aspire-14-AI-main-banner_1.jpg",
+        "/media/wysiwyg/aspire-14-AI-1_1.jpg",
+        "/media/wysiwyg/aspire-14-AI-2_1.jpg",
+        "/media/wysiwyg/aspire-14-AI-5_1.jpg",
+        "/media/wysiwyg/aspire-14-AI-6_1.jpg",
+      ].map((pathname) => ({
         protocol: "https",
         hostname: "static-ecpa.acer.com",
         port: "",
-        pathname: "/media/wysiwyg/aspire-14-AI-4_1.jpg",
+        pathname,
         search: "",
-      },
+      } as const)),
     ],
   },
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 export type ProductPhoto = {
@@ -18,7 +18,12 @@ type ProductPhotoGalleryProps = {
 
 export function ProductPhotoGallery({ photos, productName }: ProductPhotoGalleryProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => () => {
+    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+  }, []);
 
   function goToPhoto(index: number) {
     const viewport = viewportRef.current;
@@ -29,9 +34,12 @@ export function ProductPhotoGallery({ photos, productName }: ProductPhotoGallery
   }
 
   function updateActivePhoto() {
-    const viewport = viewportRef.current;
-    if (!viewport || viewport.clientWidth === 0) return;
-    setActiveIndex(Math.min(photos.length - 1, Math.round(viewport.scrollLeft / viewport.clientWidth)));
+    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = setTimeout(() => {
+      const viewport = viewportRef.current;
+      if (!viewport || viewport.clientWidth === 0) return;
+      setActiveIndex(Math.min(photos.length - 1, Math.round(viewport.scrollLeft / viewport.clientWidth)));
+    }, 90);
   }
 
   if (photos.length === 0) return null;

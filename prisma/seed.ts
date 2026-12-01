@@ -149,22 +149,26 @@ async function main() {
     where: { slug: "aspire-14-ai-a14-52m-2025" },
     select: { id: true },
   });
-  const aspireImageUrl = "https://static-ecpa.acer.com/media/wysiwyg/aspire-14-AI-4_1.jpg";
-  const existingAspireImage = await prisma.productImage.findFirst({
-    where: { productId: aspireProduct.id, url: aspireImageUrl },
-    select: { id: true },
-  });
-  const aspireImageData = {
-    url: aspireImageUrl,
-    sourceUrl: "https://store.acer.com/en-us/aspire-14-ai-laptop-a14-52m-51s1",
-    alt: "Acer Aspire 14 AI A14-52M laptops, one open and one closed, in a bright workspace.",
-    isPrimary: true,
-    sortOrder: 0,
-  };
-  if (existingAspireImage) {
-    await prisma.productImage.update({ where: { id: existingAspireImage.id }, data: aspireImageData });
-  } else {
-    await prisma.productImage.create({ data: { ...aspireImageData, productId: aspireProduct.id } });
+  const aspireImageSource = "https://store.acer.com/en-us/aspire-14-ai-laptop-a14-52m-51s1";
+  const aspirePhotos = [
+    { url: "https://static-ecpa.acer.com/media/wysiwyg/aspire-14-AI-main-banner_1.jpg", alt: "Acer Aspire 14 AI product photo, main banner view.", isPrimary: false, sortOrder: 1 },
+    { url: "https://static-ecpa.acer.com/media/wysiwyg/aspire-14-AI-1_1.jpg", alt: "Acer Aspire 14 AI product photo, view 1.", isPrimary: false, sortOrder: 2 },
+    { url: "https://static-ecpa.acer.com/media/wysiwyg/aspire-14-AI-2_1.jpg", alt: "Acer Aspire 14 AI product photo, view 2.", isPrimary: false, sortOrder: 3 },
+    { url: "https://static-ecpa.acer.com/media/wysiwyg/aspire-14-AI-4_1.jpg", alt: "Acer Aspire 14 AI product photo, view 3.", isPrimary: true, sortOrder: 0 },
+    { url: "https://static-ecpa.acer.com/media/wysiwyg/aspire-14-AI-5_1.jpg", alt: "Acer Aspire 14 AI product photo, view 4.", isPrimary: false, sortOrder: 4 },
+    { url: "https://static-ecpa.acer.com/media/wysiwyg/aspire-14-AI-6_1.jpg", alt: "Acer Aspire 14 AI product photo, view 5.", isPrimary: false, sortOrder: 5 },
+  ] as const;
+  for (const photo of aspirePhotos) {
+    const existingPhoto = await prisma.productImage.findFirst({
+      where: { productId: aspireProduct.id, url: photo.url },
+      select: { id: true },
+    });
+    const photoData = { ...photo, sourceUrl: aspireImageSource };
+    if (existingPhoto) {
+      await prisma.productImage.update({ where: { id: existingPhoto.id }, data: photoData });
+    } else {
+      await prisma.productImage.create({ data: { ...photoData, productId: aspireProduct.id } });
+    }
   }
 }
 

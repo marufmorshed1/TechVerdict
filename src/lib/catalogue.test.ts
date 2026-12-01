@@ -4,10 +4,11 @@ vi.mock("server-only", () => ({}));
 const mockedPrisma = vi.hoisted(() => ({
   product: { findMany: vi.fn(), findFirst: vi.fn() },
   category: { findMany: vi.fn() },
+  aggregatedIssue: { findMany: vi.fn() },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: mockedPrisma }));
 
-import { catalogueSearchSchema, getCatalogueCategories, getProductDetail, searchCatalogue } from "@/lib/catalogue";
+import { catalogueSearchSchema, getCatalogueCategories, getProductDetail, getPublishedIssueTrends, searchCatalogue } from "@/lib/catalogue";
 
 describe("catalogue search validation", () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -48,5 +49,19 @@ describe("catalogue search validation", () => {
     vi.stubEnv("NODE_ENV", "production");
     mockedPrisma.product.findMany.mockRejectedValueOnce(new Error("Connection refused"));
     await expect(searchCatalogue({ q: "", category: undefined })).rejects.toThrow("Connection refused");
+  });
+
+  it("computes issue mention share from unique supporting published sources", async () => {
+    mockedPrisma.aggregatedIssue.findMany.mockResolvedValueOnce([{
+      id: "issue-1", title: "Warm under load", summary: "Several reviewers reported warmth.", severity: "MEDIUM", confidence: 0.82,
+      product: { name: "Example laptop", slug: "example-laptop", _count: { sources: 3 } },
+      evidence: [{ source: { id: "source-a" } }, { source: { id: "source-a" } }, { source: { id: "source-b" } }],
+    }]);
+
+    await expect(getPublishedIssueTrends()).resolves.toMatchObject([{
+      sourceCount: 2,
+      mentionShare: 2 / 3,
+      product: { _count: { sources: 3 } },
+    }]);
   });
 });
