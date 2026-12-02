@@ -111,7 +111,8 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
   const suggestedHref = (slug: string) => compareHref([...selectedSlugs, slug]);
   const removableHref = (slug: string) => compareHref(selectedSlugs.filter((selected) => selected !== slug));
   const specKeys = [...new Map(specsByProduct.flatMap((specs) => specs.map((spec) => [specIdentity(spec.key), canonicalSpecKey(spec.key)] as const))).entries()];
-  const rowSpecs = specKeys.map(([identity, key]) => {
+  const comparisonSpecKeys = specKeys.filter(([identity]) => !["release year", "release date"].includes(identity));
+  const rowSpecs = comparisonSpecKeys.map(([identity, key]) => {
     const rowProductSpecs = specsByProduct.map((specs) => specs.find((item) => specIdentity(item.key) === identity));
     const values = products.map((product, index) => {
       const spec = rowProductSpecs[index];

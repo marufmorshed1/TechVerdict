@@ -10,7 +10,7 @@ type LaptopFamily = {
   display: string;
   memory: string;
   storage: string;
-  models: readonly { name: string; modelNumber: string; display?: string; processors?: string; graphics?: string }[];
+  models: readonly { name: string; modelNumber: string; display?: string; processors?: string; graphics?: string; memory?: string; storage?: string; graphicsSourceUrl?: string; memorySourceUrl?: string }[];
 };
 
 type CatalogueProduct = {
@@ -393,7 +393,14 @@ const families: readonly LaptopFamily[] = [
       { name: "Latitude 7455 Snapdragon (2024)", modelNumber: "7455", processors: "Snapdragon X Plus or X Elite", graphics: "Qualcomm Adreno graphics" },
       { name: "Latitude 7350 Detachable (2024)", modelNumber: "7350 Detachable", processors: "Intel Core Ultra U-series", display: "13-inch detachable touchscreen" },
       { name: "Precision 5490 (2024)", modelNumber: "5490", processors: "Intel Core Ultra H-series", graphics: "NVIDIA RTX workstation graphics options" },
-      { name: "Alienware m16 R2 (2024)", modelNumber: "m16 R2", processors: "Intel Core Ultra H-series", graphics: "NVIDIA GeForce RTX Laptop GPU options", display: "16-inch QHD+ gaming display options" },
+      {
+        name: "Alienware m16 R2 (2024)", modelNumber: "m16 R2", processors: "Intel Core Ultra H-series",
+        graphics: "GeForce RTX 4050 Laptop GPU (6GB) or GeForce RTX 4060 Laptop GPU (8GB) or GeForce RTX 4070 Laptop GPU (8GB)",
+        memory: "8GB DDR5-5600 or 16GB DDR5-5600 or 32GB DDR5-5600 or 64GB DDR5-5600",
+        display: "16-inch QHD+ gaming display options",
+        graphicsSourceUrl: "https://www.dell.com/support/manuals/en-us/alienware-m16-r2-laptop/alienware-m16-r2-owners-manual/gpudiscrete?guid=guid-e2fe761c-386b-4115-8b4e-034eb55fbd37&lang=en-us",
+        memorySourceUrl: "https://www.dell.com/en-us/shop/cty/pdp/spd/alienware-m16-r2-laptop",
+      },
       { name: "XPS 13 9345 Snapdragon (2024)", modelNumber: "9345", processors: "Snapdragon X Elite or X Plus", graphics: "Qualcomm Adreno graphics" },
     ],
   },
@@ -508,10 +515,10 @@ export const expandedLaptopSeeds: CatalogueProduct[] = families.flatMap((family)
     specs: [
       ["Release year", String(family.year), family.releaseUrl],
       ["Processor options", model.processors ?? family.processors, family.sourceUrl],
-      ["Graphics options", model.graphics ?? family.graphics, family.sourceUrl],
+      ["Graphics options", model.graphics ?? family.graphics, model.graphicsSourceUrl ?? family.sourceUrl],
       ["Display options", model.display ?? family.display, family.sourceUrl],
-      ["Memory options", family.memory, family.sourceUrl],
-      ["Storage options", family.storage, family.sourceUrl],
+      ["Memory options", model.memory ?? family.memory, model.memorySourceUrl ?? family.sourceUrl],
+      ["Storage options", model.storage ?? family.storage, family.sourceUrl],
     ],
   };
 }));
