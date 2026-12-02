@@ -21,6 +21,7 @@ type CatalogueProduct = {
   modelNumber: string;
   description: string;
   releaseDate: Date | null;
+  isDemonstration?: boolean;
   specs: readonly SpecSeed[];
 };
 

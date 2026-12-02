@@ -22,7 +22,17 @@ export default async function HomePage() {
             </form>
             <p className="trust-note"><ShieldCheck size={16} /> Every published finding links to its source.</p>
           </div>
-          <aside className="hero-aside"><span className="aside-label">EVIDENCE FIRST</span><span className="aside-rule" /><p>What reviewers found.<br /><strong>What you should know.</strong></p><span className="aside-foot">NO HYPE · TRACEABLE SOURCES</span></aside>
+          <aside className="hero-aside" aria-label="TechVerdict evidence preview">
+            <div className="hero-device-scene" aria-hidden="true">
+              <span className="hero-orbit hero-orbit-one" /><span className="hero-orbit hero-orbit-two" />
+              <span className="hero-float-chip hero-chip-cpu">CPU <b>01</b></span><span className="hero-float-chip hero-chip-proof">SOURCE <b>↗</b></span>
+              <div className="hero-device-float">
+                <div className="hero-device-screen"><div className="hero-screen-top"><span>TECHVERDICT / REVIEW</span><i /></div><strong>Evidence<br />overview</strong><div className="hero-screen-bars"><i /><i /><i /></div><div className="hero-screen-tags"><span>PROS</span><span>CONS</span></div></div>
+                <div className="hero-device-hinge" /><div className="hero-device-base"><span className="hero-device-trackpad" /></div>
+              </div>
+            </div>
+            <div className="hero-aside-copy"><span className="aside-label">EVIDENCE FIRST</span><span className="aside-rule" /><p>What reviewers found.<br /><strong>What you should know.</strong></p><span className="aside-foot">NO HYPE · TRACEABLE SOURCES</span></div>
+          </aside>
         </div>
       </section>
 

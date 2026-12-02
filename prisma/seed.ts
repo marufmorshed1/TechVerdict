@@ -16,7 +16,8 @@ const recentLaptops = [
     slug: "apple-macbook-air-13-m4-2025",
     modelNumber: "13-inch M4",
     releaseDate: new Date("2025-03-12T00:00:00.000Z"),
-    description: "Demonstration catalogue entry using Apple's listed 13-inch M4 base configuration. Options vary by region. No reviewer opinions are included.",
+    isDemonstration: false,
+    description: "Apple's 13-inch MacBook Air with M4, using Apple's published base configuration. Build-to-order and regional options are listed separately where confirmed.",
     specs: [
       ["Release date", "12 March 2025", "https://www.apple.com/au/newsroom/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/"],
       ["Processor", "Apple M4, 10-core CPU", "https://support.apple.com/en-au/122209"],
@@ -46,7 +47,8 @@ const recentLaptops = [
     slug: "asus-rog-zephyrus-g14-2024",
     modelNumber: "GA403UI-QS100X",
     releaseDate: new Date("2024-02-06T00:00:00.000Z"),
-    description: "Demonstration catalogue entry for the GA403UI-QS100X configuration. Regional specifications can differ. No reviewer opinions are included.",
+    isDemonstration: false,
+    description: "ROG Zephyrus G14 (2024), model GA403UI-QS100X. Specifications are tied to this published configuration.",
     specs: [
       ["Release date", "2024 model; launched February 2024", "https://www.asus.com/us/news/ypsha7lthswhhxlb/"],
       ["Processor", "AMD Ryzen 9 8945HS, 8-core", "https://rog.asus.com/laptops/rog-zephyrus/rog-zephyrus-g14-2024/spec/"],
@@ -77,7 +79,8 @@ const recentLaptops = [
     slug: "lenovo-thinkpad-x1-carbon-gen-12-2024",
     modelNumber: "21KC00B1US",
     releaseDate: new Date("2024-05-28T00:00:00.000Z"),
-    description: "Demonstration catalogue entry for Lenovo PSREF model 21KC00B1US. Other regional and configurable models differ. No reviewer opinions are included.",
+    isDemonstration: false,
+    description: "ThinkPad X1 Carbon Gen 12, Lenovo PSREF machine type 21KC00B1US. Specifications are tied to this published configuration.",
     specs: [
       ["Availability", "Gen 12 limited configurations available from December 2023", "https://news.lenovo.com/pressroom/press-releases/new-ai-pc-experiences-thinkpad-ideapad-laptops-intel-core-ultra-processors/"],
       ["Processor", "Intel Core Ultra 7 165U, 12-core", "https://psref.lenovo.com/Detail/ThinkPad_X1_Carbon_Gen_12?M=21KC00B1US"],
@@ -95,8 +98,8 @@ async function upsertCatalogueSeed(seed: CatalogueSeed, categoryId: string) {
   const brand = await prisma.brand.upsert({ where: { slug: brandSlug }, update: { name: seed.brandName }, create: { name: seed.brandName, slug: brandSlug } });
   const product = await prisma.product.upsert({
     where: { slug: seed.slug },
-    create: { name: seed.name, slug: seed.slug, modelNumber: seed.modelNumber, description: seed.description, releaseDate: seed.releaseDate, status: "PUBLISHED", isDemonstration: true, brandId: brand.id, categoryId },
-    update: { name: seed.name, modelNumber: seed.modelNumber, description: seed.description, releaseDate: seed.releaseDate, status: "PUBLISHED", isDemonstration: true, brandId: brand.id, categoryId },
+    create: { name: seed.name, slug: seed.slug, modelNumber: seed.modelNumber, description: seed.description, releaseDate: seed.releaseDate, status: "PUBLISHED", isDemonstration: seed.isDemonstration ?? true, brandId: brand.id, categoryId },
+    update: { name: seed.name, modelNumber: seed.modelNumber, description: seed.description, releaseDate: seed.releaseDate, status: "PUBLISHED", isDemonstration: seed.isDemonstration ?? true, brandId: brand.id, categoryId },
     select: { id: true },
   });
 
@@ -143,6 +146,50 @@ async function main() {
   // precise SKU values take precedence for overlapping products.
   for (const laptop of recentLaptops) {
     await upsertCatalogueSeed({ ...laptop, categorySlug: "laptops", releaseDate: laptop.releaseDate }, category.id);
+  }
+
+  const sourcedPhotos = [
+    {
+      slug: "apple-macbook-air-13-m4-2025",
+      sourceUrl: "https://www.apple.com/newsroom/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/",
+      images: [
+        ["https://www.apple.com/newsroom/images/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/article/Apple-MacBook-Air-hero-250305_big.jpg.large.jpg", "MacBook Air with M4, open hero view"],
+        ["https://www.apple.com/newsroom/images/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/article/Apple-MacBook-Air-sky-blue-250305_big.jpg.large.jpg", "MacBook Air with M4 in sky blue"],
+        ["https://www.apple.com/newsroom/images/2025/03/apple-introduces-the-new-macbook-air-with-the-m4-chip-and-a-sky-blue-color/article/Apple-MacBook-Air-side-view-250305_big.jpg.large.jpg", "MacBook Air with M4 side view"],
+      ],
+    },
+    {
+      slug: "asus-rog-zephyrus-g14-2024",
+      sourceUrl: "https://rog.asus.com/laptops/rog-zephyrus/rog-zephyrus-g14-2024/",
+      images: [
+        ["https://dlcdnwebimgs.asus.com/gain/E0275281-F18B-42C3-A025-3331C35A888F", "ROG Zephyrus G14 (2024) product view"],
+      ],
+    },
+    {
+      slug: "aspire-14-ai-a14-52m-2025",
+      sourceUrl: "https://store.acer.com/en-us/aspire-14-ai-laptop-a14-52m-51s1",
+      images: [
+        ["https://static-ecpa.acer.com/media/wysiwyg/aspire-14-AI-main-banner_1.jpg", "Acer Aspire 14 AI product banner"],
+        ["https://static-ecpa.acer.com/media/wysiwyg/aspire-14-AI-1_1.jpg", "Acer Aspire 14 AI open view"],
+      ],
+    },
+    {
+      slug: "aspire-16-ai-a16-52m-2025",
+      sourceUrl: "https://www.acer.com/us-en/laptops/aspire/aspire-14-16-ai-intel/pdp/NX.JMYAA.001",
+      images: [
+        ["https://images.acer.com/is/image/acer/acer-aspire-16-ai-a16-52m-non-fingerprint-with-backlit-wp-copilot-steel-gray-01", "Acer Aspire 16 AI A16-52M product view"],
+      ],
+    },
+  ] as const;
+  for (const photoSet of sourcedPhotos) {
+    const product = await prisma.product.findUnique({ where: { slug: photoSet.slug }, select: { id: true } });
+    if (!product) continue;
+    for (const [sortOrder, [url, alt]] of photoSet.images.entries()) {
+      const existingImage = await prisma.productImage.findFirst({ where: { productId: product.id, url }, select: { id: true } });
+      const image = { url, sourceUrl: photoSet.sourceUrl, alt, sortOrder, isPrimary: sortOrder === 0 };
+      if (existingImage) await prisma.productImage.update({ where: { id: existingImage.id }, data: image });
+      else await prisma.productImage.create({ data: { ...image, productId: product.id } });
+    }
   }
 
   const aspireProduct = await prisma.product.findUniqueOrThrow({

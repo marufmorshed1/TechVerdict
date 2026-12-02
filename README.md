@@ -4,7 +4,7 @@
 
 **TechVerdict helps people compare technology products using sourced specifications and review evidence.** The current showcase includes 128 published laptop records (123 expanded catalogue entries plus five curated examples) and 26 other products across CPUs, GPUs, desktops, phones, tablets, storage, displays, audio, wearables, gaming and networking.
 
-> Catalogue entries are marked as demonstrations. Their specification links point to manufacturers or product documentation. No reviewer opinions or AI conclusions are fabricated in seed data. The included UI illustration is a design preview, not a captured application screenshot.
+> Most catalogue entries remain demonstrations because they describe product families or broad configuration ranges. Three curated laptop records (MacBook Air 13-inch M4, ROG Zephyrus G14 GA403UI-QS100X and ThinkPad X1 Carbon Gen 12 21KC00B1US) use manufacturer-sourced specifications tied to named configurations. No reviewer opinions or AI conclusions are fabricated in seed data. The included UI illustration is a design preview, not a captured application screenshot.
 
 ## What you can explore
 
@@ -37,10 +37,10 @@ See [Architecture](./ARCHITECTURE.md) for data boundaries and [Workflow guide](.
 1. Copy `.env.example` to `.env`. Set `INGESTION_ADMIN_TOKEN` to a unique random secret at least 32 characters long. Provider credentials are optional and stay server-side.
 2. Start local services: `docker compose up -d`.
 3. Install packages: `npm install`.
-4. Apply the schema and seed the demonstration catalogue: `npm run db:migrate`, then `npm run db:seed`.
+4. Apply the schema and seed the catalogue: `npm run db:migrate`, then `npm run db:seed`.
 5. Start the app: `npm run dev`, then open [http://localhost:3000](http://localhost:3000).
 
-The seed upserts 128 published laptop records and 26 other technology products. Product variants and configurable specification ranges are explicitly described as configuration dependent. Specs link to product documentation where available. The seed does not create review sources, reviewer opinions, ratings or AI findings. An empty generic placeholder record is kept as a draft and stays out of the public catalogue.
+The seed upserts 128 published laptop records and 26 other technology products. Three named laptop configurations are marked as sourced records; the rest stay labeled as demonstrations until their model-specific data is verified. Specifications retain manufacturer source URLs. A small set of product photos is linked from manufacturer-hosted pages with its source page recorded; image reuse terms should be confirmed before public deployment. The seed does not create review sources, reviewer opinions, ratings or AI findings. An empty generic placeholder record is kept as a draft and stays out of the public catalogue.
 
 ## Configuration
 
@@ -71,7 +71,7 @@ The repository includes a GitHub Actions CI workflow for the repeatable checks. 
 
 ## Deploying a showable site
 
-Use a managed PostgreSQL database and a Next.js-compatible host such as Vercel. Configure secrets in the host's environment settings, apply committed migrations with `npm run db:deploy`, and run the catalogue seed only where demonstration data is desired. Add Redis and a separate worker when background ingestion is introduced. Configure HTTPS, error monitoring, backups, rate limits, metadata retention cleanup, and provider quota/cost limits before enabling public ingestion.
+Use a managed PostgreSQL database and a Next.js-compatible host such as Vercel. Configure secrets in the host's environment settings, apply committed migrations with `npm run db:deploy`, and run the catalogue seed to load the curated and demonstration records. Add Redis and a separate worker when background ingestion is introduced. Configure HTTPS, error monitoring, backups, rate limits, metadata retention cleanup, and provider quota/cost limits before enabling public ingestion.
 
 ## Project plans
 
