@@ -56,6 +56,8 @@ const recentLaptops = [
       ["Display", "14-inch 3K OLED, 2880 × 1800, 120Hz", "https://rog.asus.com/laptops/rog-zephyrus/rog-zephyrus-g14-2024/spec/"],
       ["Memory", "32GB LPDDR5X onboard", "https://rog.asus.com/laptops/rog-zephyrus/rog-zephyrus-g14-2024/spec/"],
       ["Storage", "1TB PCIe 4.0 NVMe SSD", "https://rog.asus.com/laptops/rog-zephyrus/rog-zephyrus-g14-2024/spec/"],
+      ["Battery capacity", "73 Wh", "https://rog.asus.com/laptops/rog-zephyrus/rog-zephyrus-g14-2024/spec/"],
+      ["Battery life (Tom's Hardware mixed-use Wi-Fi test)", "6 h 45 min — RTX 4070 review unit; Ryzen 9 8945HS, 32GB memory", "https://www.tomshardware.com/laptops/gaming-laptops/asus-rog-zephyrus-g14-2024-review"],
     ],
   },
   {

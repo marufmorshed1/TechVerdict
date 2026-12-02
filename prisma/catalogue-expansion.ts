@@ -10,7 +10,7 @@ type LaptopFamily = {
   display: string;
   memory: string;
   storage: string;
-  models: readonly { name: string; modelNumber: string; display?: string; processors?: string; graphics?: string; memory?: string; storage?: string; graphicsSourceUrl?: string; memorySourceUrl?: string }[];
+  models: readonly { name: string; modelNumber: string; display?: string; processors?: string; graphics?: string; memory?: string; storage?: string; graphicsSourceUrl?: string; memorySourceUrl?: string; extraSpecs?: readonly SpecSeed[] }[];
 };
 
 type CatalogueProduct = {
@@ -400,6 +400,10 @@ const families: readonly LaptopFamily[] = [
         display: "16-inch QHD+ gaming display options",
         graphicsSourceUrl: "https://www.dell.com/support/manuals/en-us/alienware-m16-r2-laptop/alienware-m16-r2-owners-manual/gpudiscrete?guid=guid-e2fe761c-386b-4115-8b4e-034eb55fbd37&lang=en-us",
         memorySourceUrl: "https://www.dell.com/en-us/shop/cty/pdp/spd/alienware-m16-r2-laptop",
+        extraSpecs: [
+          ["Battery capacity", "90 Wh", "https://www.dell.com/support/manuals/en-au/alienware-m16-r2-laptop/alienware-m16-r2-owners-manual/battery?guid=guid-c11a821b-01ce-44c5-aed5-444b4c1772a5&lang=en-us"],
+          ["Battery life (Tom's Hardware mixed-use Wi-Fi test)", "6 h 13 min — RTX 4070 review unit; Core Ultra 7 155H, 16GB DDR5-5600", "https://www.tomshardware.com/laptops/gaming-laptops/alienware-m16-r2-review"],
+        ],
       },
       { name: "XPS 13 9345 Snapdragon (2024)", modelNumber: "9345", processors: "Snapdragon X Elite or X Plus", graphics: "Qualcomm Adreno graphics" },
     ],
@@ -519,6 +523,7 @@ export const expandedLaptopSeeds: CatalogueProduct[] = families.flatMap((family)
       ["Display options", model.display ?? family.display, family.sourceUrl],
       ["Memory options", model.memory ?? family.memory, model.memorySourceUrl ?? family.sourceUrl],
       ["Storage options", model.storage ?? family.storage, family.sourceUrl],
+      ...(model.extraSpecs ?? []),
     ],
   };
 }));

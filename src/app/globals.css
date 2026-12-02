@@ -456,6 +456,8 @@ kbd { padding: 2px 5px; border: 1px solid var(--border); border-radius: 4px; fon
 .compare-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
 .compare-table td.compare-different { background: color-mix(in srgb, var(--accent-strong) 15%, var(--surface-1)); color: var(--text); font-weight: 550; }
 .compare-table td.compare-edge { min-width: 160px; color: var(--teal); font-size: 12px; font-weight: 550; }
+.compare-spec-source { display: block; width: max-content; max-width: 100%; margin-top: 5px; color: var(--accent); font-size: 11px; font-weight: 450; text-decoration: underline; text-underline-offset: 2px; }
+.compare-battery-note { margin: 9px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.6; }
 .spec-option-form { display: grid; width: 100%; max-width: 100%; min-width: 0; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 6px; }
 .spec-option-form select { display: block; width: 100%; max-width: 100%; min-width: 0; min-height: 34px; padding: 5px 6px; overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .spec-option-form button { width: auto; min-height: 34px; justify-self: end; padding: 0 7px; border: 1px solid var(--accent-strong); border-radius: 6px; background: var(--accent-tint); color: var(--accent); font-size: 11px; cursor: pointer; }
@@ -468,6 +470,11 @@ kbd { padding: 2px 5px; border: 1px solid var(--border); border-radius: 4px; fon
 .compare-finding-column p small { display: block; margin-top: 5px; color: var(--text-muted); font-size: 11px; }
 .compare-finding-column p small a { color: var(--accent); }
 .compare-finding-column svg { flex: none; color: var(--danger); }
+.compare-finding-empty { display: flex; align-items: flex-start; gap: 10px; min-height: 76px; padding: 12px; border: 1px solid var(--border); border-radius: 7px; background: color-mix(in srgb,var(--surface-2) 70%,transparent); color: var(--text-secondary); }
+.compare-finding-empty strong { display: block; color: var(--text); font-size: 13px; font-weight: 550; }
+.compare-finding-empty p { margin: 5px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+.compare-finding-empty.advantage svg { color: var(--teal); }
+.compare-finding-empty.disadvantage svg { color: var(--warning); }
 .saved-page>.page-intro { margin: 0 0 25px; }
 
 .auth-page { max-width: 620px; min-height: calc(100vh - 145px); margin: auto; padding: 65px 24px 90px; }

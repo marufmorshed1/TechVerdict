@@ -93,10 +93,10 @@ export async function getProductsBySlugs(slugs: readonly string[]) {
       where: { slug: { in: validSlugs.data }, status: "PUBLISHED" },
       select: {
         id: true, name: true, slug: true, modelNumber: true, isDemonstration: true,
-        brand: { select: { name: true } }, category: { select: { name: true } },
+        brand: { select: { name: true } }, category: { select: { name: true, slug: true } },
         images: { select: { id: true, url: true, alt: true }, orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }], take: 1 },
-        specs: { select: { key: true, value: true, unit: true }, orderBy: { key: "asc" } },
-        variants: { select: { id: true, name: true, sku: true, region: true, specs: { select: { key: true, value: true, unit: true }, orderBy: { key: "asc" } } }, orderBy: { name: "asc" } },
+        specs: { select: { key: true, value: true, unit: true, sourceUrl: true }, orderBy: { key: "asc" } },
+        variants: { select: { id: true, name: true, sku: true, region: true, specs: { select: { key: true, value: true, unit: true, sourceUrl: true }, orderBy: { key: "asc" } } }, orderBy: { name: "asc" } },
         ratings: { where: { review: { is: { status: "PUBLISHED", isDemonstration: false } } }, select: { overall: true } },
         findings: { where: { isPublished: true, source: { analysisStatus: "PUBLISHED" } }, select: { id: true, type: true, title: true, summary: true, severity: true, confidence: true, sourceUrl: true, source: { select: { title: true } } }, orderBy: { confidence: "desc" } },
       },
