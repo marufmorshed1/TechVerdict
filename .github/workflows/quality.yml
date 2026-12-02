@@ -18,15 +18,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
       - run: npx prisma validate
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/techverdict?schema=public
       - run: npm run db:generate
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/techverdict?schema=public
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
       - run: npm run build
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/techverdict?schema=public
