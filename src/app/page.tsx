@@ -1,9 +1,30 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Check, CircleHelp, ShieldCheck, Youtube, Newspaper, ThumbsUp, ThumbsDown, Search, TriangleAlert, Sparkles, Scale } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check, CircleHelp, ShieldCheck, Youtube, Newspaper, ThumbsUp, ThumbsDown, Search, TriangleAlert, Sparkles, Scale, Laptop, Monitor, CircuitBoard, Cpu, Smartphone, Tablet, Keyboard, Mouse, Headphones, AudioLines, Watch, HardDrive, Gamepad2, Router, Box } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { getCatalogueCategories, getPopularProducts, getPublishedIssueTrends, getRecentCatalogueProducts } from "@/lib/catalogue";
 import Image from "next/image";
 
 export const dynamic = "force-dynamic";
+
+const categoryIcons: Record<string, LucideIcon> = {
+  "laptops": Laptop,
+  "desktop-computers": Monitor,
+  "graphics-cards": CircuitBoard,
+  "processors": Cpu,
+  "motherboards": CircuitBoard,
+  "monitors": Monitor,
+  "smartphones": Smartphone,
+  "tablets": Tablet,
+  "keyboards": Keyboard,
+  "mice": Mouse,
+  "headphones": Headphones,
+  "earbuds": AudioLines,
+  "smartwatches": Watch,
+  "storage-devices": HardDrive,
+  "gaming-consoles": Gamepad2,
+  "networking-devices": Router,
+  "other-technology-accessories": Box,
+};
 
 export default async function HomePage() {
   const [categories, products, popularProducts, issueTrends] = await Promise.all([getCatalogueCategories(), getRecentCatalogueProducts(), getPopularProducts(), getPublishedIssueTrends()]);
@@ -22,12 +43,13 @@ export default async function HomePage() {
             </form>
             <p className="trust-note"><ShieldCheck size={16} /> Every published finding links to its source.</p>
           </div>
-          <aside className="hero-aside" aria-label="TechVerdict evidence preview">
+          <aside className="hero-aside" aria-label="Laptop and desktop hardware preview">
             <div className="hero-device-scene" aria-hidden="true">
               <span className="hero-orbit hero-orbit-one" /><span className="hero-orbit hero-orbit-two" />
-              <span className="hero-float-chip hero-chip-cpu">CPU <b>01</b></span><span className="hero-float-chip hero-chip-proof">SOURCE <b>↗</b></span>
+              <span className="hero-float-chip hero-chip-cpu"><Cpu size={14} /><b>CPU</b></span><span className="hero-float-chip hero-chip-gpu"><CircuitBoard size={14} /><b>GPU</b></span>
+              <div className="hero-desktop-tower"><div className="hero-tower-face"><span className="hero-tower-status" /><span className="hero-tower-fan"><i /></span><span className="hero-tower-fan"><i /></span><span className="hero-tower-slot" /></div></div>
               <div className="hero-device-float">
-                <div className="hero-device-screen"><div className="hero-screen-top"><span>TECHVERDICT / REVIEW</span><i /></div><strong>Evidence<br />overview</strong><div className="hero-screen-bars"><i /><i /><i /></div><div className="hero-screen-tags"><span>PROS</span><span>CONS</span></div></div>
+                <div className="hero-device-screen"><div className="hero-screen-top"><span>LAPTOP / PC RANGE</span><i /></div><div className="hero-screen-art"><Laptop className="hero-screen-laptop" size={52} strokeWidth={1.3} /><div className="hero-screen-parts"><span><Cpu size={15} /></span><span><CircuitBoard size={15} /></span></div></div><div className="hero-screen-tags"><span>NOTEBOOKS</span><span>PC COMPONENTS</span></div></div>
                 <div className="hero-device-hinge" /><div className="hero-device-base"><span className="hero-device-trackpad" /></div>
               </div>
             </div>
@@ -76,7 +98,7 @@ export default async function HomePage() {
 
       <section className="categories-section" id="categories">
         <div className="section-heading"><div><div className="section-kicker"><span>03</span><span>START WITH WHAT YOU NEED</span></div><h2>Browse by category</h2></div><Link className="coming-label category-all-link" href="/products">VIEW CATALOGUE <ArrowUpRight size={13} /></Link></div>
-        <div className="category-grid">{categories.length ? categories.map((category, i) => <Link className="category-tile" key={category.slug} href={`/products?category=${category.slug}`}><span className="category-index">{String(i + 1).padStart(2, "0")}</span><span>{category.name}</span><ArrowUpRight size={15} /></Link>) : <p className="category-empty">No published products yet. The catalogue will appear here as products are added.</p>}</div>
+        <div className="category-grid">{categories.length ? categories.map((category, i) => { const CategoryIcon = categoryIcons[category.slug] ?? Box; return <Link className="category-tile" key={category.slug} href={`/products?category=${category.slug}`}><span className="category-icon" aria-hidden="true"><CategoryIcon size={21} strokeWidth={1.7} /></span><span className="category-index">{String(i + 1).padStart(2, "0")}</span><span className="category-name">{category.name}</span><ArrowUpRight className="category-arrow" size={15} /></Link>; }) : <p className="category-empty">No published products yet. The catalogue will appear here as products are added.</p>}</div>
       </section>
 
       <section className="home-section comparison-overview" aria-labelledby="comparisons-heading">
