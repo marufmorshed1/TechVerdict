@@ -35,7 +35,7 @@ export default async function HomePage() {
           <div className="hero-content">
             <p className="eyebrow"><span className="eyebrow-dot" /> INDEPENDENT PRODUCT INTELLIGENCE</p>
             <h1>Know what’s wrong<br />before you buy.</h1>
-            <p className="hero-copy">A clearer view of the pros, cons and issues reviewers report — with the source evidence close by.</p>
+            <p className="hero-copy">Before you buy, see the pros, cons and issues reviewers report — with source evidence close by.</p>
             <form className="search-shell home-search" action="/products" role="search">
               <Search size={19} aria-hidden="true" /><label className="sr-only" htmlFor="home-product-search">Search products</label>
               <input id="home-product-search" name="q" type="search" placeholder="Search a product, brand or model" maxLength={100} />
@@ -106,7 +106,7 @@ export default async function HomePage() {
         <div className="empty-panel"><Scale size={20} /><div><h3>No comparisons saved</h3><p>Add products to a comparison to see specifications and reviewed findings together.</p></div><Link href="/products">Choose products</Link></div>
       </section>
 
-      <section className="closing-cta" id="compare"><span className="closing-index">04 / NEXT UP</span><div><h2>Make your next<br />purchase <em>with clarity.</em></h2><p>We’re building a calmer way to research tech — focused on what could go wrong, with the receipts to back it up.</p><a className="cta-button" href="#reviews">How reviews are analysed <ArrowDown size={16} /></a></div><div className="cta-foot"><span>TECHVERDICT / 2026</span><span>BUILT AROUND EVIDENCE</span></div></section>
+      <section className="closing-cta" id="compare"><span className="closing-index">04 / NEXT UP</span><div><h2>Make your next<br />purchase <em>with clarity.</em></h2><p>Check the trade-offs before you commit. Every published finding stays close to its source.</p><a className="cta-button" href="#reviews">Check reviews before you buy <ArrowDown size={16} /></a></div><div className="cta-foot"><span>TECHVERDICT / 2026</span><span>BUILT AROUND EVIDENCE</span></div></section>
     </main>
   );
 }

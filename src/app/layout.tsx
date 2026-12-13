@@ -9,6 +9,26 @@ const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono"
 export const metadata: Metadata = {
   title: { default: "TechVerdict — Know what's wrong before you buy", template: "%s | TechVerdict" },
   description: "Independent, evidence-linked technology product intelligence. Know what's wrong before you buy.",
+  metadataBase: process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined,
+  openGraph: {
+    type: "website",
+    locale: "en_AU",
+    siteName: "TechVerdict",
+    title: "TechVerdict — Know what's wrong before you buy",
+    description: "Compare laptops and PC parts with source-linked specifications and independent review findings.",
+    images: [{
+      url: "https://raw.githubusercontent.com/marufmorshed1/TechVerdict/main/public/opengraph-image.png",
+      width: 1200,
+      height: 630,
+      alt: "TechVerdict product intelligence for laptops and PC components",
+    }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TechVerdict — Know what's wrong before you buy",
+    description: "Compare laptops and PC parts with source-linked specifications and independent review findings.",
+    images: ["https://raw.githubusercontent.com/marufmorshed1/TechVerdict/main/public/opengraph-image.png"],
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
