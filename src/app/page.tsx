@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUpRight, Check, CircleHelp, ShieldCheck, Youtube, Newsp
 import type { LucideIcon } from "lucide-react";
 import { getCatalogueCategories, getPopularProducts, getPublishedIssueTrends, getRecentCatalogueProducts } from "@/lib/catalogue";
 import Image from "next/image";
+import { HardwareShowcase } from "@/components/hardware-showcase";
 
 export const dynamic = "force-dynamic";
 
@@ -44,15 +45,7 @@ export default async function HomePage() {
             <p className="trust-note"><ShieldCheck size={16} /> Every published finding links to its source.</p>
           </div>
           <aside className="hero-aside" aria-label="Laptop and desktop hardware preview">
-            <div className="hero-device-scene" aria-hidden="true">
-              <span className="hero-orbit hero-orbit-one" /><span className="hero-orbit hero-orbit-two" />
-              <span className="hero-float-chip hero-chip-cpu"><Cpu size={14} /><b>CPU</b></span><span className="hero-float-chip hero-chip-gpu"><CircuitBoard size={14} /><b>GPU</b></span>
-              <div className="hero-desktop-tower"><div className="hero-tower-face"><span className="hero-tower-status" /><span className="hero-tower-fan"><i /></span><span className="hero-tower-fan"><i /></span><span className="hero-tower-slot" /></div></div>
-              <div className="hero-device-float">
-                <div className="hero-device-screen"><div className="hero-screen-top"><span>LAPTOP / PC RANGE</span><i /></div><div className="hero-screen-art"><Laptop className="hero-screen-laptop" size={52} strokeWidth={1.3} /><div className="hero-screen-parts"><span><Cpu size={15} /></span><span><CircuitBoard size={15} /></span></div></div><div className="hero-screen-tags"><span>NOTEBOOKS</span><span>PC COMPONENTS</span></div></div>
-                <div className="hero-device-hinge" /><div className="hero-device-base"><span className="hero-device-trackpad" /></div>
-              </div>
-            </div>
+            <HardwareShowcase />
             <div className="hero-aside-copy"><span className="aside-label">EVIDENCE FIRST</span><span className="aside-rule" /><p>What reviewers found.<br /><strong>What you should know.</strong></p><span className="aside-foot">NO HYPE · TRACEABLE SOURCES</span></div>
           </aside>
         </div>
