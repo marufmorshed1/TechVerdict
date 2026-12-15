@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Cpu, Fan, Monitor, Usb, X } from "lucide-react";
+import { Fan, Monitor, Usb, X } from "lucide-react";
 
 type HardwarePoint = "display" | "cooling" | "ports" | "default";
 type ShowcaseStatus = "loading" | "ready" | "unavailable";
@@ -491,7 +491,6 @@ export function HardwareShowcase() {
       {status !== "ready" && <div className={`hardware-showcase-status ${status === "unavailable" ? "is-unavailable" : ""}`} role="status">
         {status === "loading" ? "Loading 3D hardware…" : "3D preview unavailable. Try again with WebGL enabled."}
       </div>}
-      <span className="hardware-showcase-label"><Cpu size={13} /> LAPTOP / PC CONCEPT</span>
       <div className="hardware-hotspots" aria-label="Explore hardware details">
         <button className={`hardware-hotspot hotspot-display ${activePoint === "display" ? "is-active" : ""}`} type="button" aria-pressed={activePoint === "display"} onClick={() => selectPoint("display")}>
           <Monitor size={14} /> Display
@@ -508,7 +507,6 @@ export function HardwareShowcase() {
         <strong>{hotspotContent[activePoint].heading}</strong>
         <p>{hotspotContent[activePoint].detail}</p>
       </aside>}
-      <p className="hardware-showcase-hint">Hover to tilt · Drag to orbit</p>
     </div>
   );
 }
