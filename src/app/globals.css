@@ -744,3 +744,21 @@ blockquote { hanging-punctuation: first last; text-indent: -.42em; padding-inlin
   .product-grid, .popular-product-list, .issue-trend-grid, .category-grid, .review-flow, .compare-header-grid, .compare-findings-grid { animation: tv-rise-in .42s cubic-bezier(.2,.7,.2,1) both; }
   .category-tile:hover, .category-tile:focus-visible, .compare-product-head:hover, .compare-finding-column:hover { transition-timing-function: cubic-bezier(.2,.7,.2,1); }
 }
+
+@keyframes tv-scroll-reveal {
+  from { opacity: .25; translate: 0 26px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .intro-band, .closing-cta,
+    .product-card, .popular-product-list article, .issue-trend-card,
+    .category-tile, .review-flow article, .compare-product-head,
+    .compare-finding-column, .compare-suggestion-grid article {
+      animation: tv-scroll-reveal .8s cubic-bezier(.2,.7,.2,1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+  }
+}
