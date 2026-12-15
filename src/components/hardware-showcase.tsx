@@ -46,6 +46,7 @@ interface ThreeScene extends ThreeObject3D {
 
 interface ThreeCamera extends ThreeObject3D {
   aspect: number;
+  up: ThreeVector3;
   updateProjectionMatrix(): void;
   lookAt(x: number, y: number, z: number): void;
 }
@@ -95,14 +96,15 @@ interface ThreeModule {
 interface ViewPreset {
   position: readonly [number, number, number];
   target: readonly [number, number, number];
+  up?: readonly [number, number, number];
 }
 
 const THREE_CDN_URL = "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js";
 
 const viewPresets: Record<HardwarePoint, ViewPreset> = {
-  default: { position: [3.5, 2.5, 5.4], target: [0, 0, 0] },
-  display: { position: [0, 1.05, 4.35], target: [0, 0.48, -0.18] },
-  cooling: { position: [0.2, 2.45, 3.25], target: [0, -0.42, -0.25] },
+  default: { position: [4.2, 3.05, 5.25], target: [0, -0.02, 0] },
+  display: { position: [0.15, 1.75, 6.2], target: [0, 0.25, -0.1] },
+  cooling: { position: [0.15, -2.25, 3.35], target: [0, -0.78, -0.18], up: [0, -1, 0] },
   ports: { position: [-4.15, 0.85, 2.7], target: [-0.65, -0.4, -0.08] },
 };
 
@@ -170,6 +172,9 @@ export function HardwareShowcase() {
         const cameraGoal = new three.Vector3(...initialView.position);
         const lookGoal = new three.Vector3(...initialView.target);
         const lookCurrent = new three.Vector3(...initialView.target);
+        let cameraRollGoal = initialView.up?.[1] === -1 ? Math.PI : 0;
+        let cameraRoll = cameraRollGoal;
+        camera.up.set(Math.sin(cameraRoll), Math.cos(cameraRoll), 0);
         camera.position.set(...initialView.position);
         camera.lookAt(...initialView.target);
 
@@ -206,12 +211,12 @@ export function HardwareShowcase() {
           materials.push(material);
           return material;
         };
-        const shellMaterial = makeMaterial({ color: "#242b39", metalness: 0.82, roughness: 0.27 });
-        const edgeMaterial = makeMaterial({ color: "#566176", metalness: 0.88, roughness: 0.2 });
-        const deckMaterial = makeMaterial({ color: "#101624", metalness: 0.52, roughness: 0.38 });
-        const screenMaterial = makeMaterial({ color: "#10172e", metalness: 0.2, roughness: 0.18, emissive: "#131c49", emissiveIntensity: 0.55 });
+        const shellMaterial = makeMaterial({ color: "#465366", metalness: 0.76, roughness: 0.3 });
+        const edgeMaterial = makeMaterial({ color: "#8492a8", metalness: 0.78, roughness: 0.22 });
+        const deckMaterial = makeMaterial({ color: "#273447", metalness: 0.62, roughness: 0.34 });
+        const screenMaterial = makeMaterial({ color: "#101d38", metalness: 0.16, roughness: 0.18, emissive: "#1b2e5b", emissiveIntensity: 0.8 });
         const darkMaterial = makeMaterial({ color: "#070b13", metalness: 0.22, roughness: 0.45 });
-        const keyMaterial = makeMaterial({ color: "#364155", metalness: 0.55, roughness: 0.28 });
+        const keyMaterial = makeMaterial({ color: "#596981", metalness: 0.46, roughness: 0.32 });
         const fanMaterial = makeMaterial({ color: "#11192b", metalness: 0.58, roughness: 0.32 });
         const cyanMaterial = makeMaterial({ color: "#54eaff", emissive: "#18c8ff", emissiveIntensity: 1.45, metalness: 0.35, roughness: 0.2 });
         const violetMaterial = makeMaterial({ color: "#b69aff", emissive: "#7955ff", emissiveIntensity: 1.1, metalness: 0.25, roughness: 0.22 });
@@ -234,38 +239,36 @@ export function HardwareShowcase() {
           return mesh;
         };
 
-        // Layered magnesium chassis and open display assembly.
+        // Layered graphite chassis with an open, naturally leaned display.
         addBox(laptop, [3.82, 0.2, 2.62], shellMaterial, [0, -0.68, 0]);
         addBox(laptop, [3.68, 0.025, 2.48], deckMaterial, [0, -0.565, 0]);
         addBox(laptop, [3.76, 0.035, 2.56], edgeMaterial, [0, -0.79, 0]);
-        addBox(laptop, [3.7, 2.38, 0.14], shellMaterial, [0, 0.59, -1.105]);
-        addBox(laptop, [3.46, 2.12, 0.035], screenMaterial, [0, 0.59, -1.01]);
         addBox(laptop, [1.55, 0.075, 0.15], edgeMaterial, [0, -0.555, -1.03]);
+        const display = new three.Group();
+        display.position.set(0, -0.55, -1.03);
+        display.rotation.x = -0.16;
+        laptop.add(display);
+        addBox(display, [3.7, 2.38, 0.14], shellMaterial, [0, 1.14, -0.075]);
+        addBox(display, [3.46, 2.12, 0.035], screenMaterial, [0, 1.14, 0.02]);
 
-        // Screen UI: a luminous circular GPU trace, status bars, and compact tiles.
-        const panelGeometry = new three.TorusGeometry(0.47, 0.022, 8, 56);
-        geometries.push(panelGeometry);
-        const outerTrace = new three.Mesh(panelGeometry, cyanMaterial);
-        outerTrace.position.set(0.02, 0.59, -0.976);
-        laptop.add(outerTrace);
-        const innerGeometry = new three.TorusGeometry(0.3, 0.012, 8, 48);
-        geometries.push(innerGeometry);
-        const innerTrace = new three.Mesh(innerGeometry, violetMaterial);
-        innerTrace.position.set(0.02, 0.59, -0.972);
-        laptop.add(innerTrace);
-        const orbGeometry = new three.SphereGeometry(0.13, 20, 16);
-        geometries.push(orbGeometry);
-        const core = new three.Mesh(orbGeometry, blueMaterial);
-        core.position.set(0.02, 0.59, -0.945);
-        laptop.add(core);
-        addBox(laptop, [0.78, 0.055, 0.014], cyanMaterial, [-1.04, 1.41, -0.974]);
-        addBox(laptop, [0.42, 0.055, 0.014], violetMaterial, [0.89, 1.41, -0.974]);
-        addBox(laptop, [0.72, 0.2, 0.014], blueMaterial, [-1.07, -0.14, -0.974]);
-        addBox(laptop, [0.72, 0.2, 0.014], violetMaterial, [1.1, -0.14, -0.974]);
-        addBox(laptop, [0.32, 0.045, 0.014], cyanMaterial, [-1.07, -0.14, -0.956]);
-        addBox(laptop, [0.39, 0.045, 0.014], blueMaterial, [1.1, -0.14, -0.956]);
+        // A compact dashboard graphic replaces the oversized target-like rings.
+        addBox(display, [0.78, 0.045, 0.014], cyanMaterial, [-1.04, 1.96, 0.047]);
+        addBox(display, [0.42, 0.045, 0.014], violetMaterial, [0.89, 1.96, 0.047]);
+        addBox(display, [1.48, 0.98, 0.025], darkMaterial, [0.05, 1.05, 0.052]);
+        addBox(display, [1.31, 0.82, 0.016], blueMaterial, [0.05, 1.05, 0.072]);
+        addBox(display, [0.92, 0.54, 0.016], screenMaterial, [0.05, 1.05, 0.084]);
+        addBox(display, [0.66, 0.36, 0.018], violetMaterial, [0.05, 1.05, 0.098]);
+        addBox(display, [0.47, 0.24, 0.014], screenMaterial, [0.05, 1.05, 0.112]);
+        addBox(display, [0.64, 0.035, 0.014], cyanMaterial, [-1.12, 0.39, 0.047]);
+        addBox(display, [0.78, 0.2, 0.014], blueMaterial, [-1.07, 0.13, 0.047]);
+        addBox(display, [0.78, 0.2, 0.014], violetMaterial, [1.08, 0.13, 0.047]);
+        addBox(display, [0.36, 0.035, 0.014], cyanMaterial, [-1.07, 0.13, 0.063]);
+        addBox(display, [0.42, 0.035, 0.014], blueMaterial, [1.08, 0.13, 0.063]);
+        for (let barIndex = 0; barIndex < 5; barIndex += 1) {
+          addBox(display, [0.1, 0.18 + (barIndex % 3) * 0.12, 0.014], barIndex % 2 === 0 ? cyanMaterial : violetMaterial, [0.67 + barIndex * 0.15, 0.52, 0.055]);
+        }
 
-        // A compact twin-fan cooling deck sits behind the keyboard.
+        // Twin cooling fans are mounted underneath, out of the way of the keys.
         const fanDiskGeometry = new three.CylinderGeometry(0.29, 0.29, 0.035, 32);
         geometries.push(fanDiskGeometry);
         const fanRingGeometry = new three.TorusGeometry(0.31, 0.018, 8, 40);
@@ -276,19 +279,19 @@ export function HardwareShowcase() {
         geometries.push(fanBladeGeometry);
         for (const centerX of [-0.95, 0.95]) {
           const disk = new three.Mesh(fanDiskGeometry, fanMaterial);
-          disk.position.set(centerX, -0.535, -0.7);
+          disk.position.set(centerX, -0.82, -0.7);
           laptop.add(disk);
           const ring = new three.Mesh(fanRingGeometry, violetMaterial);
           ring.rotation.x = Math.PI / 2;
-          ring.position.set(centerX, -0.512, -0.7);
+          ring.position.set(centerX, -0.844, -0.7);
           laptop.add(ring);
           const hub = new three.Mesh(fanHubGeometry, edgeMaterial);
-          hub.position.set(centerX, -0.51, -0.7);
+          hub.position.set(centerX, -0.845, -0.7);
           laptop.add(hub);
           for (let bladeIndex = 0; bladeIndex < 7; bladeIndex += 1) {
             const angle = (Math.PI * 2 * bladeIndex) / 7;
             const blade = new three.Mesh(fanBladeGeometry, cyanMaterial);
-            blade.position.set(centerX + Math.cos(angle) * 0.13, -0.507, -0.7 + Math.sin(angle) * 0.13);
+            blade.position.set(centerX + Math.cos(angle) * 0.13, -0.85, -0.7 + Math.sin(angle) * 0.13);
             blade.rotation.y = -angle;
             laptop.add(blade);
           }
@@ -337,6 +340,7 @@ export function HardwareShowcase() {
           const preset = viewPresets[customEvent.detail] ?? viewPresets.default;
           cameraGoal.set(...preset.position);
           lookGoal.set(...preset.target);
+          cameraRollGoal = preset.up?.[1] === -1 ? Math.PI : 0;
         };
         canvas.addEventListener("hardware-showcase-focus", applyView);
         cleanupCallbacks.push(() => canvas.removeEventListener("hardware-showcase-focus", applyView));
@@ -425,11 +429,13 @@ export function HardwareShowcase() {
           const easing = 1 - Math.exp(-5.5 * delta);
           const idleSway = reduceMotion ? 0 : Math.sin(elapsed * 0.75) * 0.035;
           const autoTurn = reduceMotion || dragging ? 0 : Math.sin(elapsed * 0.27) * 0.12;
-          laptop.rotation.x += ((-0.12 + dragTiltX + targetTiltX + idleSway) - laptop.rotation.x) * easing;
-          laptop.rotation.y += ((0.25 + dragTiltY + targetTiltY + autoTurn) - laptop.rotation.y) * easing;
+          laptop.rotation.x += ((-0.17 + dragTiltX + targetTiltX + idleSway) - laptop.rotation.x) * easing;
+          laptop.rotation.y += ((0.34 + dragTiltY + targetTiltY + autoTurn) - laptop.rotation.y) * easing;
           laptop.position.y = -0.02 + (reduceMotion ? 0 : Math.sin(elapsed * 0.85) * 0.055);
           camera.position.lerp(cameraGoal, easing);
           lookCurrent.lerp(lookGoal, easing);
+          cameraRoll += (cameraRollGoal - cameraRoll) * easing;
+          camera.up.set(Math.sin(cameraRoll), Math.cos(cameraRoll), 0);
           camera.lookAt(lookCurrent.x, lookCurrent.y, lookCurrent.z);
           activeRenderer.render(scene, camera);
         };
