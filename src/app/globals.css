@@ -772,14 +772,14 @@ blockquote { hanging-punctuation: first last; text-indent: -.42em; padding-inlin
 .hardware-showcase-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 14px; }
 .hardware-showcase-canvas.is-dragging { cursor: grabbing; }
 .hardware-hotspots { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
-.hardware-hotspot { position: absolute; width: 40px; height: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid rgb(155 169 255 / 42%); border-radius: 999px; background: linear-gradient(145deg,rgb(24 35 59 / 92%),rgb(11 17 31 / 92%)); color: #e7edff; cursor: pointer; pointer-events: auto; box-shadow: 0 8px 22px rgb(0 0 0 / 28%),0 0 16px rgb(99 102 241 / 12%); backdrop-filter: blur(12px); transition: transform .2s cubic-bezier(.2,.7,.2,1),border-color .2s ease,background .2s ease,box-shadow .2s ease; }
+.hardware-hotspot { position: absolute; width: 36px; height: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid rgb(155 169 255 / 42%); border-radius: 999px; background: linear-gradient(145deg,rgb(24 35 59 / 92%),rgb(11 17 31 / 92%)); color: #e7edff; cursor: pointer; pointer-events: auto; box-shadow: 0 8px 22px rgb(0 0 0 / 28%),0 0 16px rgb(99 102 241 / 12%); backdrop-filter: blur(12px); transition: transform .2s cubic-bezier(.2,.7,.2,1),border-color .2s ease,background .2s ease,box-shadow .2s ease; }
 .hardware-hotspot svg { color: #70eaff; }
 .hardware-hotspot:hover, .hardware-hotspot.is-active { transform: translateY(-2px); border-color: #7deaff; background: linear-gradient(145deg,rgb(35 49 83 / 96%),rgb(15 22 41 / 96%)); box-shadow: 0 10px 25px rgb(0 0 0 / 32%),0 0 22px rgb(80 210 255 / 19%); }
 .hardware-hotspot:focus-visible, .hardware-spec-card button:focus-visible { outline: 2px solid #8feeff; outline-offset: 3px; }
-.hotspot-display { top: 15%; left: 1%; }
-.hotspot-cooling { top: 13%; right: 1%; }
-.hotspot-ports { right: 2%; bottom: 12%; }
-.hardware-spec-card { position: absolute; z-index: 4; bottom: 8%; left: 2%; width: min(230px,58%); padding: 12px 13px; border: 1px solid rgb(129 140 248 / 40%); border-radius: 12px; background: linear-gradient(145deg,rgb(21 31 52 / 95%),rgb(9 14 26 / 95%)); box-shadow: 0 14px 36px rgb(0 0 0 / 34%),0 0 22px rgb(99 102 241 / 12%); backdrop-filter: blur(16px); animation: hardware-card-in .25s cubic-bezier(.2,.7,.2,1) both; }
+.hotspot-display { top: auto; bottom: 12%; left: 2%; }
+.hotspot-cooling { top: auto; right: auto; bottom: 12%; left: calc(2% + 44px); }
+.hotspot-ports { right: auto; bottom: 12%; left: calc(2% + 88px); }
+.hardware-spec-card { position: absolute; z-index: 4; right: 2%; bottom: 8%; left: auto; width: min(230px,56%); padding: 12px 13px; border: 1px solid rgb(129 140 248 / 40%); border-radius: 12px; background: linear-gradient(145deg,rgb(21 31 52 / 95%),rgb(9 14 26 / 95%)); box-shadow: 0 14px 36px rgb(0 0 0 / 34%),0 0 22px rgb(99 102 241 / 12%); backdrop-filter: blur(16px); animation: hardware-card-in .25s cubic-bezier(.2,.7,.2,1) both; }
 .hardware-spec-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; color: #aab9e1; font: 10px var(--font-mono); letter-spacing: .045em; }
 .hardware-spec-card-top button { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 7px; background: rgb(9 14 26 / 72%); color: var(--text-secondary); cursor: pointer; }
 .hardware-spec-card>strong { display: block; color: #f5f7ff; font-size: 14px; font-weight: 600; line-height: 1.35; }
@@ -794,11 +794,10 @@ blockquote { hanging-punctuation: first last; text-indent: -.42em; padding-inlin
 }
 @media (max-width: 560px) {
   .hardware-showcase { aspect-ratio: 1.06; max-height: 360px; margin-top: 3px; }
-  .hardware-hotspot { width: 36px; height: 36px; min-height: 36px; }
-  .hotspot-display { top: 14%; left: 0; }
-  .hotspot-cooling { top: 12%; right: 0; }
-  .hotspot-ports { right: 1%; bottom: 13%; }
-  .hardware-spec-card { bottom: 7%; left: 0; width: min(220px,61%); padding: 10px; }
+  .hotspot-display { top: auto; bottom: 13%; left: 0; }
+  .hotspot-cooling { top: auto; right: auto; bottom: 13%; left: 42px; }
+  .hotspot-ports { right: auto; bottom: 13%; left: 84px; }
+  .hardware-spec-card { right: 0; bottom: 7%; width: min(210px,56%); padding: 10px; }
   .hardware-spec-card>p { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
