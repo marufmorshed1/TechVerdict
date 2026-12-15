@@ -35,6 +35,13 @@ interface ThreeMaterial {
   dispose(): void;
 }
 
+interface ThreeTexture {
+  colorSpace: string;
+  dispose(): void;
+}
+
+type ThreeMaterialParameter = string | number | boolean | ThreeTexture;
+
 interface ThreeMesh extends ThreeObject3D {
   geometry: ThreeGeometry;
   material: ThreeMaterial | ThreeMaterial[];
@@ -71,12 +78,14 @@ interface ThreeLight extends ThreeObject3D {
 interface ThreeModule {
   AmbientLight: new (color: number | string, intensity: number) => ThreeLight;
   BoxGeometry: new (...args: number[]) => ThreeGeometry;
+  CanvasTexture: new (canvas: HTMLCanvasElement) => ThreeTexture;
   CylinderGeometry: new (...args: number[]) => ThreeGeometry;
   DirectionalLight: new (color: number | string, intensity: number) => ThreeLight;
   Group: new () => ThreeObject3D;
   Mesh: new (geometry: ThreeGeometry, material: ThreeMaterial) => ThreeMesh;
-  MeshBasicMaterial: new (parameters?: Record<string, string | number | boolean>) => ThreeMaterial;
-  MeshStandardMaterial: new (parameters?: Record<string, string | number | boolean>) => ThreeMaterial;
+  MeshBasicMaterial: new (parameters?: Record<string, ThreeMaterialParameter>) => ThreeMaterial;
+  MeshStandardMaterial: new (parameters?: Record<string, ThreeMaterialParameter>) => ThreeMaterial;
+  PlaneGeometry: new (width: number, height: number) => ThreeGeometry;
   PerspectiveCamera: new (fov: number, aspect: number, near: number, far: number) => ThreeCamera;
   PointLight: new (color: number | string, intensity: number, distance: number, decay: number) => ThreeLight;
   Scene: new () => ThreeScene;
@@ -151,6 +160,7 @@ export function HardwareShowcase() {
     const cleanupCallbacks: Array<() => void> = [];
     const geometries: ThreeGeometry[] = [];
     const materials: ThreeMaterial[] = [];
+    const textures: ThreeTexture[] = [];
 
     const addListener = <K extends keyof HTMLElementEventMap>(
       target: HTMLElement,
@@ -189,17 +199,17 @@ export function HardwareShowcase() {
         activeRenderer.setClearColor(0x000000, 0);
         activeRenderer.outputColorSpace = three.SRGBColorSpace;
         activeRenderer.toneMapping = three.ACESFilmicToneMapping;
-        activeRenderer.toneMappingExposure = 1.12;
+        activeRenderer.toneMappingExposure = 1.0;
 
-        const ambient = new three.AmbientLight(0x9daeff, 1.55);
+        const ambient = new three.AmbientLight(0xc3d0e4, 1.45);
         scene.add(ambient);
-        const keyLight = new three.DirectionalLight(0xe7edff, 3.0);
-        keyLight.position.set(3.5, 5, 5);
+        const keyLight = new three.DirectionalLight(0xf1f4fa, 2.4);
+        keyLight.position.set(3.5, 5.5, 4.5);
         scene.add(keyLight);
-        const coolLight = new three.PointLight(0x3de6ff, 48, 12, 2);
-        coolLight.position.set(-3.1, 1.5, 2.4);
+        const coolLight = new three.PointLight(0x8eb9ed, 7, 11, 2);
+        coolLight.position.set(-3.1, 2.5, 2.4);
         scene.add(coolLight);
-        const violetLight = new three.PointLight(0x815cff, 40, 10, 2);
+        const violetLight = new three.PointLight(0x8779be, 4, 10, 2);
         violetLight.position.set(2.5, 0.3, -2.3);
         scene.add(violetLight);
 
@@ -211,16 +221,56 @@ export function HardwareShowcase() {
           materials.push(material);
           return material;
         };
-        const shellMaterial = makeMaterial({ color: "#465366", metalness: 0.76, roughness: 0.3 });
-        const edgeMaterial = makeMaterial({ color: "#8492a8", metalness: 0.78, roughness: 0.22 });
-        const deckMaterial = makeMaterial({ color: "#273447", metalness: 0.62, roughness: 0.34 });
-        const screenMaterial = makeMaterial({ color: "#101d38", metalness: 0.16, roughness: 0.18, emissive: "#1b2e5b", emissiveIntensity: 0.8 });
-        const darkMaterial = makeMaterial({ color: "#070b13", metalness: 0.22, roughness: 0.45 });
-        const keyMaterial = makeMaterial({ color: "#596981", metalness: 0.46, roughness: 0.32 });
-        const fanMaterial = makeMaterial({ color: "#11192b", metalness: 0.58, roughness: 0.32 });
-        const cyanMaterial = makeMaterial({ color: "#54eaff", emissive: "#18c8ff", emissiveIntensity: 1.45, metalness: 0.35, roughness: 0.2 });
-        const violetMaterial = makeMaterial({ color: "#b69aff", emissive: "#7955ff", emissiveIntensity: 1.1, metalness: 0.25, roughness: 0.22 });
-        const blueMaterial = makeMaterial({ color: "#7ba8ff", emissive: "#3c73ff", emissiveIntensity: 1.0, metalness: 0.3, roughness: 0.22 });
+        const shellMaterial = makeMaterial({ color: "#687383", metalness: 0.62, roughness: 0.38 });
+        const edgeMaterial = makeMaterial({ color: "#8c96a4", metalness: 0.56, roughness: 0.32 });
+        const deckMaterial = makeMaterial({ color: "#3b4655", metalness: 0.48, roughness: 0.43 });
+        const bezelMaterial = makeMaterial({ color: "#101722", metalness: 0.18, roughness: 0.34 });
+        const darkMaterial = makeMaterial({ color: "#111820", metalness: 0.2, roughness: 0.52 });
+        const trackpadMaterial = makeMaterial({ color: "#303a48", metalness: 0.38, roughness: 0.46 });
+        const keyMaterial = makeMaterial({ color: "#536071", metalness: 0.3, roughness: 0.46 });
+        const fanMaterial = makeMaterial({ color: "#202936", metalness: 0.38, roughness: 0.48 });
+        const fanBladeMaterial = makeMaterial({ color: "#657183", metalness: 0.42, roughness: 0.4 });
+        const cyanMaterial = makeMaterial({ color: "#9abbd7", emissive: "#416c91", emissiveIntensity: 0.22, metalness: 0.36, roughness: 0.32 });
+        const violetMaterial = makeMaterial({ color: "#a69bbd", emissive: "#54466f", emissiveIntensity: 0.18, metalness: 0.32, roughness: 0.34 });
+        const screenCanvas = document.createElement("canvas");
+        screenCanvas.width = 960;
+        screenCanvas.height = 600;
+        const screenContext = screenCanvas.getContext("2d");
+        if (screenContext) {
+          const wallpaper = screenContext.createLinearGradient(0, 0, 960, 600);
+          wallpaper.addColorStop(0, "#172b43");
+          wallpaper.addColorStop(0.48, "#15243c");
+          wallpaper.addColorStop(1, "#1d1d35");
+          screenContext.fillStyle = wallpaper;
+          screenContext.fillRect(0, 0, 960, 600);
+
+          const blueGlow = screenContext.createRadialGradient(270, 190, 20, 300, 210, 360);
+          blueGlow.addColorStop(0, "rgba(112, 190, 225, 0.46)");
+          blueGlow.addColorStop(1, "rgba(112, 190, 225, 0)");
+          screenContext.fillStyle = blueGlow;
+          screenContext.fillRect(0, 0, 960, 600);
+
+          const violetGlow = screenContext.createRadialGradient(760, 450, 10, 720, 410, 330);
+          violetGlow.addColorStop(0, "rgba(151, 117, 192, 0.32)");
+          violetGlow.addColorStop(1, "rgba(151, 117, 192, 0)");
+          screenContext.fillStyle = violetGlow;
+          screenContext.fillRect(0, 0, 960, 600);
+
+          screenContext.globalAlpha = 0.16;
+          screenContext.strokeStyle = "#c4d6e9";
+          screenContext.lineWidth = 2;
+          screenContext.beginPath();
+          screenContext.moveTo(0, 470);
+          screenContext.bezierCurveTo(190, 330, 360, 530, 560, 405);
+          screenContext.bezierCurveTo(720, 305, 800, 330, 960, 240);
+          screenContext.stroke();
+          screenContext.globalAlpha = 1;
+        }
+        const screenTexture = new three.CanvasTexture(screenCanvas);
+        screenTexture.colorSpace = three.SRGBColorSpace;
+        textures.push(screenTexture);
+        const screenMaterial = new three.MeshBasicMaterial({ map: screenTexture, toneMapped: false });
+        materials.push(screenMaterial);
 
         const addBox = (
           parent: ThreeObject3D,
@@ -239,34 +289,34 @@ export function HardwareShowcase() {
           return mesh;
         };
 
-        // Layered graphite chassis with an open, naturally leaned display.
-        addBox(laptop, [3.82, 0.2, 2.62], shellMaterial, [0, -0.68, 0]);
-        addBox(laptop, [3.68, 0.025, 2.48], deckMaterial, [0, -0.565, 0]);
-        addBox(laptop, [3.76, 0.035, 2.56], edgeMaterial, [0, -0.79, 0]);
-        addBox(laptop, [1.55, 0.075, 0.15], edgeMaterial, [0, -0.555, -1.03]);
-        const display = new three.Group();
-        display.position.set(0, -0.55, -1.03);
-        display.rotation.x = -0.16;
-        laptop.add(display);
-        addBox(display, [3.7, 2.38, 0.14], shellMaterial, [0, 1.14, -0.075]);
-        addBox(display, [3.46, 2.12, 0.035], screenMaterial, [0, 1.14, 0.02]);
-
-        // A compact dashboard graphic replaces the oversized target-like rings.
-        addBox(display, [0.78, 0.045, 0.014], cyanMaterial, [-1.04, 1.96, 0.047]);
-        addBox(display, [0.42, 0.045, 0.014], violetMaterial, [0.89, 1.96, 0.047]);
-        addBox(display, [1.48, 0.98, 0.025], darkMaterial, [0.05, 1.05, 0.052]);
-        addBox(display, [1.31, 0.82, 0.016], blueMaterial, [0.05, 1.05, 0.072]);
-        addBox(display, [0.92, 0.54, 0.016], screenMaterial, [0.05, 1.05, 0.084]);
-        addBox(display, [0.66, 0.36, 0.018], violetMaterial, [0.05, 1.05, 0.098]);
-        addBox(display, [0.47, 0.24, 0.014], screenMaterial, [0.05, 1.05, 0.112]);
-        addBox(display, [0.64, 0.035, 0.014], cyanMaterial, [-1.12, 0.39, 0.047]);
-        addBox(display, [0.78, 0.2, 0.014], blueMaterial, [-1.07, 0.13, 0.047]);
-        addBox(display, [0.78, 0.2, 0.014], violetMaterial, [1.08, 0.13, 0.047]);
-        addBox(display, [0.36, 0.035, 0.014], cyanMaterial, [-1.07, 0.13, 0.063]);
-        addBox(display, [0.42, 0.035, 0.014], blueMaterial, [1.08, 0.13, 0.063]);
-        for (let barIndex = 0; barIndex < 5; barIndex += 1) {
-          addBox(display, [0.1, 0.18 + (barIndex % 3) * 0.12, 0.014], barIndex % 2 === 0 ? cyanMaterial : violetMaterial, [0.67 + barIndex * 0.15, 0.52, 0.055]);
+        // Slim aluminum chassis with a separated palmrest and discrete hinge barrels.
+        addBox(laptop, [3.82, 0.14, 2.62], shellMaterial, [0, -0.68, 0]);
+        addBox(laptop, [3.74, 0.018, 2.54], deckMaterial, [0, -0.6, 0]);
+        addBox(laptop, [3.78, 0.024, 2.58], edgeMaterial, [0, -0.75, 0]);
+        const hingeGeometry = new three.CylinderGeometry(0.055, 0.055, 0.44, 24);
+        geometries.push(hingeGeometry);
+        for (const hingeX of [-0.94, 0.94]) {
+          const hinge = new three.Mesh(hingeGeometry, edgeMaterial);
+          hinge.rotation.z = Math.PI / 2;
+          hinge.position.set(hingeX, -0.615, -1.2);
+          laptop.add(hinge);
         }
+        const display = new three.Group();
+        display.position.set(0, -0.6, -1.12);
+        display.rotation.x = -0.13;
+        laptop.add(display);
+        addBox(display, [3.68, 2.34, 0.13], shellMaterial, [0, 1.15, -0.065]);
+        addBox(display, [3.5, 2.16, 0.018], bezelMaterial, [0, 1.15, 0.009]);
+        const screenGeometry = new three.PlaneGeometry(3.42, 2.08);
+        geometries.push(screenGeometry);
+        const screen = new three.Mesh(screenGeometry, screenMaterial);
+        screen.position.set(0, 1.15, 0.02);
+        display.add(screen);
+        const cameraLensGeometry = new three.SphereGeometry(0.018, 12, 8);
+        geometries.push(cameraLensGeometry);
+        const cameraLens = new three.Mesh(cameraLensGeometry, darkMaterial);
+        cameraLens.position.set(0, 2.19, 0.022);
+        display.add(cameraLens);
 
         // Twin cooling fans are mounted underneath, out of the way of the keys.
         const fanDiskGeometry = new three.CylinderGeometry(0.29, 0.29, 0.035, 32);
@@ -279,43 +329,47 @@ export function HardwareShowcase() {
         geometries.push(fanBladeGeometry);
         for (const centerX of [-0.95, 0.95]) {
           const disk = new three.Mesh(fanDiskGeometry, fanMaterial);
-          disk.position.set(centerX, -0.82, -0.7);
+          disk.position.set(centerX, -0.782, -0.7);
           laptop.add(disk);
           const ring = new three.Mesh(fanRingGeometry, violetMaterial);
           ring.rotation.x = Math.PI / 2;
-          ring.position.set(centerX, -0.844, -0.7);
+          ring.position.set(centerX, -0.801, -0.7);
           laptop.add(ring);
           const hub = new three.Mesh(fanHubGeometry, edgeMaterial);
-          hub.position.set(centerX, -0.845, -0.7);
+          hub.position.set(centerX, -0.803, -0.7);
           laptop.add(hub);
           for (let bladeIndex = 0; bladeIndex < 7; bladeIndex += 1) {
             const angle = (Math.PI * 2 * bladeIndex) / 7;
-            const blade = new three.Mesh(fanBladeGeometry, cyanMaterial);
-            blade.position.set(centerX + Math.cos(angle) * 0.13, -0.85, -0.7 + Math.sin(angle) * 0.13);
+            const blade = new three.Mesh(fanBladeGeometry, fanBladeMaterial);
+            blade.position.set(centerX + Math.cos(angle) * 0.13, -0.808, -0.7 + Math.sin(angle) * 0.13);
             blade.rotation.y = -angle;
             laptop.add(blade);
           }
         }
 
-        // Keyboard, trackpad, and front RGB light pipe.
-        const keyGeometry = new three.BoxGeometry(0.155, 0.026, 0.12);
+        // Individually spaced low-profile keycaps, flush trackpad, and speaker grilles.
+        const keyGeometry = new three.BoxGeometry(0.155, 0.02, 0.1);
         geometries.push(keyGeometry);
-        for (let row = 0; row < 4; row += 1) {
+        for (let row = 0; row < 5; row += 1) {
           for (let column = 0; column < 14; column += 1) {
             const key = new three.Mesh(keyGeometry, keyMaterial);
-            key.position.set(-1.29 + column * 0.198, -0.527, -0.3 + row * 0.225);
+            key.position.set(-1.29 + column * 0.198, -0.578, -0.36 + row * 0.155);
             laptop.add(key);
           }
         }
-        addBox(laptop, [0.84, 0.018, 0.42], edgeMaterial, [0, -0.537, 0.91]);
-        addBox(laptop, [0.78, 0.012, 0.36], darkMaterial, [0, -0.524, 0.91]);
-        addBox(laptop, [2.82, 0.018, 0.025], cyanMaterial, [-0.51, -0.78, 1.285]);
-        addBox(laptop, [0.58, 0.018, 0.025], blueMaterial, [1.19, -0.78, 1.285]);
+        addBox(laptop, [1.08, 0.008, 0.57], edgeMaterial, [0, -0.59, 0.87]);
+        addBox(laptop, [1.02, 0.004, 0.51], trackpadMaterial, [0, -0.583, 0.87]);
+        for (const speakerX of [-1.52, 1.52]) {
+          for (let slot = 0; slot < 11; slot += 1) {
+            addBox(laptop, [0.022, 0.005, 0.012], darkMaterial, [speakerX, -0.59, -0.32 + slot * 0.055]);
+          }
+        }
+        addBox(laptop, [0.045, 0.008, 0.008], cyanMaterial, [-1.58, -0.75, 1.305]);
 
         // Visible side IO cut-outs with lit inner lips.
         for (const portZ of [-0.68, -0.22, 0.25, 0.69]) {
           addBox(laptop, [0.018, 0.075, 0.19], darkMaterial, [-1.914, -0.67, portZ]);
-          addBox(laptop, [0.02, 0.012, 0.12], portZ < 0 ? cyanMaterial : edgeMaterial, [-1.923, -0.638, portZ]);
+          addBox(laptop, [0.02, 0.009, 0.12], edgeMaterial, [-1.923, -0.65, portZ]);
         }
         addBox(laptop, [0.018, 0.075, 0.26], darkMaterial, [1.914, -0.67, 0.2]);
 
@@ -461,6 +515,7 @@ export function HardwareShowcase() {
       renderer?.setAnimationLoop(null);
       geometries.forEach((geometry) => geometry.dispose());
       materials.forEach((material) => material.dispose());
+      textures.forEach((texture) => texture.dispose());
       renderer?.dispose();
     };
   }, []);
