@@ -482,25 +482,27 @@ export function HardwareShowcase() {
 
   return (
     <div className="hero-device-scene hardware-showcase" aria-label="Interactive 3D concept laptop showcase">
-      <canvas
-        ref={canvasRef}
-        className="hardware-showcase-canvas"
-        aria-label="Drag to orbit a procedural concept laptop. Select Display, Cooling, or Ports to inspect each area."
-        role="img"
-      />
-      {status !== "ready" && <div className={`hardware-showcase-status ${status === "unavailable" ? "is-unavailable" : ""}`} role="status">
-        {status === "loading" ? "Loading 3D hardware…" : "3D preview unavailable. Try again with WebGL enabled."}
-      </div>}
-      <div className="hardware-hotspots" aria-label="Explore hardware details">
-        <button className={`hardware-hotspot hotspot-display ${activePoint === "display" ? "is-active" : ""}`} type="button" aria-label="Display" aria-pressed={activePoint === "display"} onClick={() => selectPoint("display")}>
-          <Monitor size={14} />
-        </button>
-        <button className={`hardware-hotspot hotspot-cooling ${activePoint === "cooling" ? "is-active" : ""}`} type="button" aria-label="Cooling" aria-pressed={activePoint === "cooling"} onClick={() => selectPoint("cooling")}>
-          <Fan size={14} />
-        </button>
-        <button className={`hardware-hotspot hotspot-ports ${activePoint === "ports" ? "is-active" : ""}`} type="button" aria-label="Ports" aria-pressed={activePoint === "ports"} onClick={() => selectPoint("ports")}>
-          <Usb size={14} />
-        </button>
+      <div className="hardware-showcase-stage">
+        <canvas
+          ref={canvasRef}
+          className="hardware-showcase-canvas"
+          aria-label="Drag to orbit a procedural concept laptop. Select Display, Cooling, or Ports to inspect each area."
+          role="img"
+        />
+        {status !== "ready" && <div className={`hardware-showcase-status ${status === "unavailable" ? "is-unavailable" : ""}`} role="status">
+          {status === "loading" ? "Loading 3D hardware…" : "3D preview unavailable. Try again with WebGL enabled."}
+        </div>}
+        <div className="hardware-hotspots" aria-label="Explore hardware details">
+          <button className={`hardware-hotspot hotspot-display ${activePoint === "display" ? "is-active" : ""}`} type="button" aria-label="Display" aria-pressed={activePoint === "display"} onClick={() => selectPoint("display")}>
+            <Monitor size={14} />
+          </button>
+          <button className={`hardware-hotspot hotspot-cooling ${activePoint === "cooling" ? "is-active" : ""}`} type="button" aria-label="Cooling" aria-pressed={activePoint === "cooling"} onClick={() => selectPoint("cooling")}>
+            <Fan size={14} />
+          </button>
+          <button className={`hardware-hotspot hotspot-ports ${activePoint === "ports" ? "is-active" : ""}`} type="button" aria-label="Ports" aria-pressed={activePoint === "ports"} onClick={() => selectPoint("ports")}>
+            <Usb size={14} />
+          </button>
+        </div>
       </div>
       {activePoint && <aside className="hardware-spec-card" aria-live="polite" aria-label={`${hotspotContent[activePoint].label} concept specifications`}>
         <div className="hardware-spec-card-top"><span>CONCEPT CONFIGURATION</span><button type="button" onClick={closeCard} aria-label="Close hardware details"><X size={15} /></button></div>
